@@ -1,0 +1,1703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Analyst Pro - All-in-One</title>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js">
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js">
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js">
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/sql.js@1.8.0/dist/sql-wasm.min.js">
+    </script>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --surface: #1e293b;
+            --surface-light: #334155;
+            --text: #e2e8f0;
+            --text-secondary: #94a3b8;
+            --primary: #3b82f6;
+            --primary-hover: #2563eb;
+            --success: #22c55e;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --border: #475569;
+            --radius: 8px;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+        }
+
+        .light-mode {
+            --bg: #f8fafc;
+            --surface: #ffffff;
+            --surface-light: #f1f5f9;
+            --text: #1e293b;
+            --text-secondary: #64748b;
+            --border: #cbd5e1;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            transition: all 0.3s;
+        }
+
+        /* Navigation */
+        .navbar {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 0 24px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: var(--shadow);
+        }
+
+        .nav-brand {
+            font-size: 1.4rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 8px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: var(--radius);
+            transition: all 0.2s;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            background: var(--surface-light);
+            color: var(--text);
+        }
+
+        .nav-links a.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .nav-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .theme-toggle {
+            background: var(--surface-light);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 8px 12px;
+            border-radius: var(--radius);
+            cursor: pointer;
+            font-size: 1.1rem;
+            transition: all 0.2s;
+        }
+
+        .theme-toggle:hover {
+            background: var(--border);
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        /* Pages */
+        .page {
+            display: none;
+        }
+        .page.active {
+            display: block;
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Cards */
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+        }
+
+        .card-header {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-header .icon {
+            font-size: 1.3rem;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: var(--radius);
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+        .btn-primary:hover {
+            background: var(--primary-hover);
+            transform: translateY(-1px);
+        }
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+        .btn-success:hover {
+            opacity: 0.9;
+        }
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+        .btn-danger:hover {
+            opacity: 0.9;
+        }
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--border);
+            color: var(--text);
+        }
+        .btn-outline:hover {
+            background: var(--surface-light);
+        }
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 0.8rem;
+        }
+
+        /* Upload Zone */
+        .upload-zone {
+            border: 3px dashed var(--border);
+            border-radius: 16px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: var(--surface-light);
+        }
+
+        .upload-zone:hover,
+        .upload-zone.dragover {
+            border-color: var(--primary);
+            background: rgba(59, 130, 246, 0.1);
+            transform: scale(1.01);
+        }
+
+        .upload-zone .upload-icon {
+            font-size: 3rem;
+            margin-bottom: 12px;
+        }
+
+        .upload-zone p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        .file-types {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            margin-top: 12px;
+        }
+
+        .file-type-badge {
+            background: var(--surface-light);
+            border: 1px solid var(--border);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        /* Tables */
+        .table-wrapper {
+            overflow-x: auto;
+            max-height: 500px;
+            overflow-y: auto;
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+
+        th {
+            background: var(--surface-light);
+            padding: 12px 16px;
+            text-align: left;
+            font-weight: 700;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            border-bottom: 2px solid var(--border);
+            cursor: pointer;
+            user-select: none;
+            white-space: nowrap;
+        }
+
+        th:hover {
+            background: var(--border);
+        }
+
+        td {
+            padding: 8px 16px;
+            border-bottom: 1px solid var(--border);
+            white-space: nowrap;
+            max-width: 300px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        td[contenteditable="true"] {
+            background: rgba(59, 130, 246, 0.05);
+            outline: 2px solid transparent;
+            transition: all 0.2s;
+            cursor: text;
+            min-width: 80px;
+        }
+
+        td[contenteditable="true"]:focus {
+            outline: 2px solid var(--primary);
+            background: rgba(59, 130, 246, 0.1);
+            z-index: 5;
+            position: relative;
+        }
+
+        tr:hover td {
+            background: var(--surface-light);
+        }
+
+        /* Grid layouts */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+        }
+
+        @media (max-width: 768px) {
+            .grid-2,
+            .grid-3,
+            .grid-4 {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Editor */
+        .editor-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            height: 600px;
+        }
+
+        @media (max-width: 768px) {
+            .editor-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .editor-panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .editor-panel-header {
+            background: var(--surface-light);
+            padding: 12px 16px;
+            font-weight: 600;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.9rem;
+        }
+
+        textarea.code-editor {
+            flex: 1;
+            background: #1a1a2e;
+            color: #e2e8f0;
+            border: none;
+            padding: 16px;
+            font-family: 'Fira Code', 'Consolas', monospace;
+            font-size: 0.9rem;
+            resize: none;
+            outline: none;
+            line-height: 1.6;
+            tab-size: 2;
+        }
+
+        .light-mode textarea.code-editor {
+            background: #f8f9fa;
+            color: #1e293b;
+        }
+
+        .preview-panel {
+            overflow-y: auto;
+            padding: 16px;
+            flex: 1;
+        }
+
+        /* SQL Highlighting simulation */
+        .sql-keyword {
+            color: #ff79c6;
+        }
+
+        /* Summary Cards */
+        .summary-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: var(--shadow);
+            transition: all 0.3s;
+        }
+
+        .summary-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        .summary-card .value {
+            font-size: 2rem;
+            font-weight: 800;
+            margin: 8px 0;
+        }
+
+        .summary-card .label {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .summary-card .icon {
+            font-size: 1.5rem;
+        }
+
+        .value-best {
+            color: var(--success);
+        }
+        .value-worst {
+            color: var(--danger);
+        }
+        .value-primary {
+            color: var(--primary);
+        }
+        .value-warning {
+            color: var(--warning);
+        }
+
+        /* Badges */
+        .badge {
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+        .badge-good {
+            background: rgba(34, 197, 94, 0.2);
+            color: #22c55e;
+        }
+        .badge-warning {
+            background: rgba(245, 158, 11, 0.2);
+            color: #f59e0b;
+        }
+        .badge-critical {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 4px;
+            border-bottom: 2px solid var(--border);
+            margin-bottom: 16px;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            font-weight: 600;
+            font-size: 0.9rem;
+            border-bottom: 2px solid transparent;
+            margin-bottom: -2px;
+            transition: all 0.2s;
+        }
+
+        .tab.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+
+        .tab:hover {
+            color: var(--text);
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 16px 24px;
+            border-radius: var(--radius);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+            z-index: 1000;
+            animation: slideIn 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* Hidden */
+        .hidden {
+            display: none !important;
+        }
+
+        /* Stats row */
+        .stats-row {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin: 12px 0;
+        }
+
+        .stat-item {
+            background: var(--surface-light);
+            padding: 8px 16px;
+            border-radius: var(--radius);
+            font-size: 0.85rem;
+        }
+
+        .stat-item strong {
+            color: var(--primary);
+        }
+
+        /* Input area */
+        .paste-area {
+            width: 100%;
+            min-height: 150px;
+            background: var(--surface-light);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            color: var(--text);
+            padding: 16px;
+            font-family: 'Fira Code', 'Consolas', monospace;
+            font-size: 0.85rem;
+            resize: vertical;
+        }
+
+        select,
+        input[type="text"],
+        input[type="number"] {
+            background: var(--surface-light);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 8px 12px;
+            border-radius: var(--radius);
+            font-size: 0.9rem;
+        }
+
+        select:focus,
+        input:focus,
+        textarea:focus {
+            outline: 2px solid var(--primary);
+            outline-offset: 2px;
+        }
+
+        .color-dot {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 6px;
+        }
+        .color-dot.green {
+            background: #22c55e;
+        }
+        .color-dot.yellow {
+            background: #f59e0b;
+        }
+        .color-dot.red {
+            background: #ef4444;
+        }
+
+        .progress-bar {
+            height: 6px;
+            background: var(--surface-light);
+            border-radius: 3px;
+            overflow: hidden;
+            margin-top: 4px;
+        }
+        .progress-bar-fill {
+            height: 100%;
+            border-radius: 3px;
+            transition: width 0.5s;
+        }
+        .progress-good {
+            background: #22c55e;
+        }
+        .progress-warning {
+            background: #f59e0b;
+        }
+        .progress-danger {
+            background: #ef4444;
+        }
+
+        .sparkline {
+            display: inline-block;
+            width: 80px;
+            height: 30px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <span class="nav-brand">📊 DataAnalyst Pro</span>
+        <ul class="nav-links">
+            <li><a href="#input" class="active" data-page="input">📥 Data Input</a></li>
+            <li><a href="#editor" data-page="editor">✏️ Editor & Preview</a></li>
+            <li><a href="#manager" data-page="manager">📋 Manager Analytics</a></li>
+        </ul>
+        <div class="nav-actions">
+            <button class="theme-toggle" onclick="toggleTheme()" title="Toggle Theme">🌓</button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- PAGE 1: Data Input -->
+        <div class="page active" id="page-input">
+            <div class="card">
+                <div class="card-header"><span class="icon">📥</span> Upload Data File</div>
+                <div class="upload-zone" id="uploadZone">
+                    <div class="upload-icon">📂</div>
+                    <p><strong>Drag & drop your file here</strong> or click to browse</p>
+                    <p style="font-size:0.8rem; margin-top:4px;">Max 50MB processed in browser</p>
+                    <div class="file-types">
+                        <span class="file-type-badge">.csv</span>
+                        <span class="file-type-badge">.tsv</span>
+                        <span class="file-type-badge">.xlsx</span>
+                        <span class="file-type-badge">.xls</span>
+                        <span class="file-type-badge">.json</span>
+                        <span class="file-type-badge">.txt</span>
+                        <span class="file-type-badge">.xml</span>
+                        <span class="file-type-badge">.sql</span>
+                    </div>
+                    <input type="file" id="fileInput" hidden accept=".csv,.tsv,.xlsx,.xls,.json,.txt,.xml,.sql">
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="card">
+                    <div class="card-header"><span class="icon">📝</span> Paste Raw Data</div>
+                    <textarea class="paste-area" id="pasteArea"
+                    placeholder="Paste CSV, JSON, or tab-separated data here...&#10;&#10;Example CSV:&#10;name,age,city&#10;John,30,New York&#10;Jane,25,London"></textarea>
+                    <div style="margin-top:12px; display:flex; gap:8px;">
+                        <select id="pasteFormat">
+                            <option value="auto">Auto-detect</option>
+                            <option value="csv">CSV</option>
+                            <option value="tsv">TSV (Tab-separated)</option>
+                            <option value="json">JSON</option>
+                        </select>
+                        <button class="btn btn-primary" onclick="loadPastedData()">📥 Load Data</button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header"><span class="icon">✏️</span> Manual Entry</div>
+                    <div style="display:flex; gap:8px; margin-bottom:12px;">
+                        <input type="number" id="manualCols" value="4" min="1" max="20" style="width:60px;" placeholder="Cols">
+                        <input type="number" id="manualRows" value="5" min="1" max="100" style="width:60px;" placeholder="Rows">
+                        <button class="btn btn-primary btn-sm" onclick="createManualTable()">Create Table</button>
+                    </div>
+                    <div class="table-wrapper" id="manualTableWrapper" style="max-height:300px;">
+                        <p style="color:var(--text-secondary); padding:20px; text-align:center;">Create a table to start
+                            editing</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Data Preview -->
+            <div class="card" id="dataPreviewCard" style="display:none;">
+                <div class="card-header">
+                    <span class="icon">👁️</span> Data Preview & Edit
+                    <span id="rowCount" style="font-size:0.85rem; color:var(--text-secondary);"></span>
+                </div>
+                <div style="display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap;">
+                    <button class="btn btn-outline btn-sm" onclick="addRow()">➕ Add Row</button>
+                    <button class="btn btn-outline btn-sm" onclick="addColumn()">➕ Add Column</button>
+                    <button class="btn btn-danger btn-sm" onclick="removeSelectedRows()">🗑️ Remove Selected</button>
+                    <button class="btn btn-outline btn-sm" onclick="exportCSV()">💾 Export CSV</button>
+                    <button class="btn btn-outline btn-sm" onclick="sendToEditor()">📤 Send to Editor</button>
+                    <button class="btn btn-outline btn-sm" onclick="sendToManager()">📊 Send to Manager</button>
+                </div>
+                <div class="table-wrapper" id="dataPreviewTable"></div>
+                <div class="stats-row" id="columnStats"></div>
+            </div>
+        </div>
+
+        <!-- PAGE 2: Editor & Preview -->
+        <div class="page" id="page-editor">
+            <div class="card">
+                <div class="tabs">
+                    <button class="tab active" onclick="switchEditorTab('sql')">🔍 SQL Editor</button>
+                    <button class="tab" onclick="switchEditorTab('transform')">🔄 Transform</button>
+                </div>
+
+                <div class="editor-container">
+                    <!-- Editor Panel -->
+                    <div class="editor-panel" id="editorPanel">
+                        <div class="editor-panel-header">SQL Query Editor</div>
+                        <textarea class="code-editor" id="sqlEditor"
+                        placeholder="-- Write your SQL query here&#10;-- Example: SELECT * FROM data WHERE age > 25 ORDER BY name&#10;&#10;SELECT * FROM data;"></textarea>
+                        <div style="padding:12px; display:flex; gap:8px; border-top:1px solid var(--border);">
+                            <button class="btn btn-primary btn-sm" onclick="runSQLQuery()">▶️ Run Query</button>
+                            <button class="btn btn-outline btn-sm" onclick="clearEditor()">🗑️ Clear</button>
+                            <button class="btn btn-outline btn-sm" onclick="loadSampleSQL()">📄 Sample Query</button>
+                        </div>
+                    </div>
+
+                    <!-- Preview Panel -->
+                    <div class="editor-panel" id="previewPanel">
+                        <div class="editor-panel-header">
+                            Output Preview
+                            <span style="float:right; font-size:0.8rem;">
+                                <button class="btn btn-outline btn-sm" onclick="switchPreviewTab('table')">📋 Table</button>
+                                <button class="btn btn-outline btn-sm" onclick="switchPreviewTab('chart')">📈 Chart</button>
+                                <button class="btn btn-outline btn-sm" onclick="switchPreviewTab('json')">{ } JSON</button>
+                            </span>
+                        </div>
+                        <div class="preview-panel" id="previewContent">
+                            <p style="color:var(--text-secondary); text-align:center; padding-top:60px;">
+                                Run a query to see results here
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chart Canvas -->
+            <div class="card" id="chartCard" style="display:none;">
+                <div class="card-header"><span class="icon">📈</span> Chart View</div>
+                <canvas id="outputChart" height="300"></canvas>
+            </div>
+        </div>
+
+        <!-- PAGE 3: Manager Analytics -->
+        <div class="page" id="page-manager">
+            <!-- Summary Cards -->
+            <div class="grid-4" id="summaryCards">
+                <div class="summary-card">
+                    <div class="icon">📊</div>
+                    <div class="label">Total Records</div>
+                    <div class="value value-primary" id="sumTotal">0</div>
+                </div>
+                <div class="summary-card">
+                    <div class="icon">⭐</div>
+                    <div class="label">Best Value</div>
+                    <div class="value value-best" id="sumBest">-</div>
+                </div>
+                <div class="summary-card">
+                    <div class="icon">📉</div>
+                    <div class="label">Lowest Value</div>
+                    <div class="value value-worst" id="sumLowest">-</div>
+                </div>
+                <div class="summary-card">
+                    <div class="icon">💰</div>
+                    <div class="label">Grand Total Sum</div>
+                    <div class="value value-warning" id="sumGrandTotal">0</div>
+                </div>
+            </div>
+
+            <!-- Per-Line Analysis Table -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="icon">📋</span> Per-Line Analysis Report
+                    <span style="font-size:0.85rem; color:var(--text-secondary);">
+                        Each row gets individual analysis with Best, Lowest, Sum & more
+                    </span>
+                </div>
+                <div style="display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap;">
+                    <select id="managerMetricCol" style="min-width:150px;">
+                        <option value="">Select metric column...</option>
+                    </select>
+                    <button class="btn btn-primary btn-sm" onclick="runManagerAnalysis()">🔍 Run Analysis</button>
+                    <button class="btn btn-outline btn-sm" onclick="sendToEditor()">📤 Edit in Editor</button>
+                    <button class="btn btn-success btn-sm" onclick="exportManagerReport()">📥 Export Report (CSV)</button>
+                </div>
+                <div class="table-wrapper" id="managerTableWrapper">
+                    <p style="color:var(--text-secondary); padding:40px; text-align:center;">
+                        📊 Upload data from the Input page or send data to Manager to see per-line analytics
+                    </p>
+                </div>
+            </div>
+
+            <!-- Leaderboard -->
+            <div class="card" id="leaderboardCard" style="display:none;">
+                <div class="card-header"><span class="icon">🏆</span> Leaderboard</div>
+                <div class="table-wrapper" id="leaderboardTable"></div>
+            </div>
+
+            <!-- Chart for Manager -->
+            <div class="card" id="managerChartCard" style="display:none;">
+                <div class="card-header"><span class="icon">📈</span> Performance Chart</div>
+                <canvas id="managerChart" height="300"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toastContainer"></div>
+
+    <script>
+        // ==================== GLOBAL STATE ====================
+        let appData = {
+            columns: [],
+            rows: [],
+            originalColumns: [],
+            originalRows: [],
+            fileName: '',
+            editorResult: { columns: [], rows: [] },
+            managerData: { columns: [], rows: [] },
+            chartInstance: null,
+            managerChartInstance: null,
+        };
+
+        // ==================== NAVIGATION ====================
+        document.querySelectorAll('.nav-links a').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                const pageName = this.getAttribute('data-page');
+                switchPage(pageName);
+            });
+        });
+
+        function switchPage(pageName) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+
+            const pageMap = { 'input': 'page-input', 'editor': 'page-editor', 'manager': 'page-manager' };
+            const pageId = pageMap[pageName];
+            if (pageId) {
+                document.getElementById(pageId).classList.add('active');
+                document.querySelector(`[data-page="${pageName}"]`).classList.add('active');
+            }
+
+            if (pageName === 'editor' && appData.rows.length > 0) {
+                updateEditorPreview();
+            }
+            if (pageName === 'manager' && appData.managerData.rows.length > 0) {
+                updateManagerColumnSelect();
+            }
+        }
+
+        // ==================== THEME TOGGLE ====================
+        function toggleTheme() {
+            document.body.classList.toggle('light-mode');
+        }
+
+        // ==================== TOAST NOTIFICATIONS ====================
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            const icons = { info: 'ℹ️', success: '✅', error: '❌', warning: '⚠️' };
+            toast.innerHTML = `<span>${icons[type] || 'ℹ️'}</span> ${message}`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.3s';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // ==================== FILE UPLOAD ====================
+        const uploadZone = document.getElementById('uploadZone');
+        const fileInput = document.getElementById('fileInput');
+
+        uploadZone.addEventListener('click', () => fileInput.click());
+        uploadZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadZone.classList.add('dragover');
+        });
+        uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('dragover'));
+        uploadZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadZone.classList.remove('dragover');
+            const file = e.dataTransfer.files[0];
+            if (file) processFile(file);
+        });
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files[0]) processFile(e.target.files[0]);
+        });
+
+        async function processFile(file) {
+            const name = file.name.toLowerCase();
+            appData.fileName = file.name;
+            try {
+                if (name.endsWith('.csv') || name.endsWith('.txt')) {
+                    const text = await file.text();
+                    parseCSV(text, name.endsWith('.txt') ? detectDelimiter(text) : ',');
+                } else if (name.endsWith('.tsv') || name.endsWith('.tab')) {
+                    const text = await file.text();
+                    parseCSV(text, '\t');
+                } else if (name.endsWith('.xlsx') || name.endsWith('.xls')) {
+                    const buffer = await file.arrayBuffer();
+                    const workbook = XLSX.read(buffer, { type: 'array' });
+                    const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+                    const csvText = XLSX.utils.sheet_to_csv(firstSheet);
+                    parseCSV(csvText, ',');
+                } else if (name.endsWith('.json')) {
+                    const text = await file.text();
+                    parseJSON(text);
+                } else if (name.endsWith('.xml')) {
+                    const text = await file.text();
+                    parseXML(text);
+                } else if (name.endsWith('.sql')) {
+                    const text = await file.text();
+                    parseSQLFile(text);
+                } else {
+                    showToast('Unsupported file format. Try CSV, Excel, JSON, or SQL.', 'warning');
+                    return;
+                }
+                showToast(`✅ Loaded: ${file.name} (${appData.rows.length} rows, ${appData.columns.length} columns)`,
+                    'success');
+                renderDataPreview();
+            } catch (err) {
+                showToast(`Error processing file: ${err.message}`, 'error');
+                console.error(err);
+            }
+        }
+
+        function detectDelimiter(text) {
+            const firstLine = text.split('\n')[0];
+            const commas = (firstLine.match(/,/g) || []).length;
+            const tabs = (firstLine.match(/\t/g) || []).length;
+            const semicolons = (firstLine.match(/;/g) || []).length;
+            if (tabs > commas && tabs > semicolons) return '\t';
+            if (semicolons > commas) return ';';
+            return ',';
+        }
+
+        function parseCSV(text, delimiter) {
+            const result = Papa.parse(text.trim(), { delimiter, header: true, skipEmptyLines: true,
+                dynamicTyping: true });
+            if (result.errors.length > 0) console.warn('CSV parse warnings:', result.errors);
+            appData.columns = result.meta.fields || [];
+            appData.rows = result.data.map(row => appData.columns.map(col => row[col] !== undefined ? row[col] : ''));
+            appData.originalColumns = [...appData.columns];
+            appData.originalRows = appData.rows.map(r => [...r]);
+        }
+
+        function parseJSON(text) {
+            let data = JSON.parse(text);
+            if (!Array.isArray(data)) {
+                if (typeof data === 'object') data = [data];
+                else throw new Error('JSON must be an array or object');
+            }
+            if (data.length === 0) throw new Error('Empty JSON array');
+            appData.columns = Object.keys(data[0]);
+            appData.rows = data.map(obj => appData.columns.map(col => obj[col] !== undefined ? obj[col] : ''));
+            appData.originalColumns = [...appData.columns];
+            appData.originalRows = appData.rows.map(r => [...r]);
+        }
+
+        function parseXML(text) {
+            const parser = new DOMParser();
+            const xmlDoc = parser.parseFromString(text, 'text/xml');
+            const items = xmlDoc.getElementsByTagName('*');
+            if (items.length <= 1) throw new Error('No data elements found in XML');
+            const rowElements = [];
+            const rootChildren = xmlDoc.documentElement.children;
+            if (rootChildren.length > 0) {
+                const tagName = rootChildren[0].tagName;
+                const siblings = xmlDoc.getElementsByTagName(tagName);
+                for (let i = 0; i < siblings.length; i++) {
+                    const obj = {};
+                    for (let j = 0; j < siblings[i].children.length; j++) {
+                        obj[siblings[i].children[j].tagName] = siblings[i].children[j].textContent;
+                    }
+                    rowElements.push(obj);
+                }
+            }
+            if (rowElements.length === 0) throw new Error('Could not parse XML structure');
+            appData.columns = Object.keys(rowElements[0]);
+            appData.rows = rowElements.map(obj => appData.columns.map(col => obj[col] || ''));
+            appData.originalColumns = [...appData.columns];
+            appData.originalRows = appData.rows.map(r => [...r]);
+        }
+
+        function parseSQLFile(text) {
+            const insertRegex = /INSERT\s+INTO\s+`?(\w+)`?\s*(\([^)]+\))?\s*VALUES\s*\(([^)]+)\)/gi;
+            const matches = [...text.matchAll(insertRegex)];
+            if (matches.length === 0) {
+                const createRegex = /CREATE\s+TABLE\s+`?(\w+)`?\s*\(([\s\S]*?)\);/gi;
+                const createMatches = [...text.matchAll(createRegex)];
+                if (createMatches.length > 0) {
+                    showToast('SQL file contains CREATE TABLE but no INSERT data. Extracting structure only.', 'warning');
+                    const cols = createMatches[0][2].split(',').map(c => c.trim().split(/\s+/)[0].replace(/[`"']/g, ''));
+                    appData.columns = cols;
+                    appData.rows = [];
+                } else {
+                    throw new Error('No INSERT or CREATE TABLE statements found in SQL file');
+                }
+            } else {
+                const colMatch = matches[0][2];
+                let columns;
+                if (colMatch) {
+                    columns = colMatch.replace(/[`"'\s]/g, '').split(',');
+                } else {
+                    columns = Array.from({ length: matches[0][3].split(',').length }, (_, i) => `column_${i + 1}`);
+                }
+                appData.columns = columns;
+                appData.rows = matches.map(m => {
+                    const vals = m[3].split(',').map(v => v.trim().replace(/^['"]|['"]$/g, ''));
+                    return columns.map((_, i) => vals[i] || '');
+                });
+            }
+            appData.originalColumns = [...appData.columns];
+            appData.originalRows = appData.rows.map(r => [...r]);
+        }
+
+        // ==================== PASTE DATA ====================
+        function loadPastedData() {
+            const text = document.getElementById('pasteArea').value.trim();
+            if (!text) { showToast('Please paste some data first', 'warning'); return; }
+            const format = document.getElementById('pasteFormat').value;
+
+            try {
+                if (format === 'json' || (format === 'auto' && text.startsWith('[') || text.startsWith('{'))) {
+                    parseJSON(text);
+                } else if (format === 'tsv' || (format === 'auto' && text.includes('\t'))) {
+                    parseCSV(text, '\t');
+                } else {
+                    parseCSV(text, ',');
+                }
+                showToast(`✅ Loaded pasted data (${appData.rows.length} rows)`, 'success');
+                renderDataPreview();
+            } catch (err) {
+                showToast(`Error: ${err.message}`, 'error');
+            }
+        }
+
+        // ==================== MANUAL TABLE ====================
+        function createManualTable() {
+            const cols = parseInt(document.getElementById('manualCols').value) || 4;
+            const rows = parseInt(document.getElementById('manualRows').value) || 5;
+            appData.columns = Array.from({ length: cols }, (_, i) => `Column_${i + 1}`);
+            appData.rows = Array.from({ length: rows }, () => Array.from({ length: cols }, () => ''));
+            appData.originalColumns = [...appData.columns];
+            appData.originalRows = appData.rows.map(r => [...r]);
+            renderDataPreview();
+            showToast(`✅ Created ${rows}x${cols} table`, 'success');
+        }
+
+        // ==================== RENDER DATA PREVIEW ====================
+        function renderDataPreview() {
+            const card = document.getElementById('dataPreviewCard');
+            const tableWrapper = document.getElementById('dataPreviewTable');
+            const rowCount = document.getElementById('rowCount');
+            const statsRow = document.getElementById('columnStats');
+
+            if (appData.columns.length === 0) {
+                card.style.display = 'none';
+                return;
+            }
+
+            card.style.display = 'block';
+            rowCount.textContent = `(${appData.rows.length} rows × ${appData.columns.length} columns)`;
+
+            let html = '<table><thead><tr><th style="width:40px;">#</th>';
+            appData.columns.forEach((col, i) => {
+                html +=
+                    `<th onclick="sortByColumn(${i})" title="Click to sort">${col} ${getSortIcon(i)}</th>`;
+            });
+            html += '</tr></thead><tbody>';
+
+            appData.rows.forEach((row, ri) => {
+                html += '<tr>';
+                html += `<td style="color:var(--text-secondary); font-size:0.8rem;">${ri + 1}</td>`;
+                row.forEach((cell, ci) => {
+                    html +=
+                        `<td contenteditable="true" data-row="${ri}" data-col="${ci}" onblur="updateCell(${ri}, ${ci}, this.textContent)" onkeydown="handleCellKey(event, ${ri}, ${ci})">${cell}</td>`;
+                });
+                html += '</tr>';
+            });
+            html += '</tbody></table>';
+            tableWrapper.innerHTML = html;
+
+            // Column stats
+            let statsHTML = '';
+            appData.columns.forEach((col, i) => {
+                const numericValues = appData.rows.map(r => parseFloat(r[i])).filter(v => !isNaN(v));
+                if (numericValues.length > 0) {
+                    const sum = numericValues.reduce((a, b) => a + b, 0);
+                    const avg = sum / numericValues.length;
+                    const min = Math.min(...numericValues);
+                    const max = Math.max(...numericValues);
+                    statsHTML +=
+                        `<span class="stat-item"><strong>${col}:</strong> Sum: ${sum.toFixed(2)} | Avg: ${avg.toFixed(2)} | Min: ${min} | Max: ${max}</span>`;
+                }
+            });
+            statsRow.innerHTML = statsHTML || '<span style="color:var(--text-secondary);">No numeric columns detected</span>';
+        }
+
+        let sortDirections = {};
+        let currentSortCol = -1;
+
+        function getSortIcon(colIndex) {
+            if (colIndex !== currentSortCol) return '↕️';
+            return sortDirections[colIndex] === 'asc' ? '↑' : '↓';
+        }
+
+        function sortByColumn(colIndex) {
+            if (currentSortCol === colIndex) {
+                sortDirections[colIndex] = sortDirections[colIndex] === 'asc' ? 'desc' : 'asc';
+            } else {
+                currentSortCol = colIndex;
+                sortDirections[colIndex] = 'asc';
+            }
+
+            const direction = sortDirections[colIndex];
+            appData.rows.sort((a, b) => {
+                const valA = a[colIndex];
+                const valB = b[colIndex];
+                const numA = parseFloat(valA);
+                const numB = parseFloat(valB);
+                if (!isNaN(numA) && !isNaN(numB)) {
+                    return direction === 'asc' ? numA - numB : numB - numA;
+                }
+                const strA = String(valA).toLowerCase();
+                const strB = String(valB).toLowerCase();
+                if (direction === 'asc') return strA.localeCompare(strB);
+                return strB.localeCompare(strA);
+            });
+            renderDataPreview();
+        }
+
+        function updateCell(row, col, value) {
+            if (row < appData.rows.length && col < appData.columns.length) {
+                appData.rows[row][col] = value;
+            }
+        }
+
+        function handleCellKey(event, row, col) {
+            if (event.key === 'Tab' && !event.shiftKey && col < appData.columns.length - 1) {
+                event.preventDefault();
+                const nextCell = document.querySelector(`td[data-row="${row}"][data-col="${col + 1}"]`);
+                if (nextCell) nextCell.focus();
+            }
+            if (event.key === 'Enter' && row < appData.rows.length - 1) {
+                event.preventDefault();
+                const nextCell = document.querySelector(`td[data-row="${row + 1}"][data-col="${col}"]`);
+                if (nextCell) nextCell.focus();
+            }
+        }
+
+        function addRow() {
+            const newRow = appData.columns.map(() => '');
+            appData.rows.push(newRow);
+            renderDataPreview();
+            showToast('Row added', 'success');
+        }
+
+        function addColumn() {
+            const colName = prompt('Enter column name:', `Column_${appData.columns.length + 1}`);
+            if (!colName) return;
+            appData.columns.push(colName);
+            appData.rows.forEach(row => row.push(''));
+            renderDataPreview();
+            showToast(`Column "${colName}" added`, 'success');
+        }
+
+        function removeSelectedRows() {
+            const selectedRows = new Set();
+            document.querySelectorAll('#dataPreviewTable td[contenteditable="true"]:focus').forEach(td => {
+                selectedRows.add(parseInt(td.dataset.row));
+            });
+            if (selectedRows.size === 0) {
+                showToast('Click on a cell in the row you want to remove first', 'warning');
+                return;
+            }
+            const sortedRows = [...selectedRows].sort((a, b) => b - a);
+            sortedRows.forEach(ri => appData.rows.splice(ri, 1));
+            renderDataPreview();
+            showToast(`${sortedRows.length} row(s) removed`, 'success');
+        }
+
+        function exportCSV() {
+            const csv = Papa.unparse({ fields: appData.columns, data: appData.rows });
+            downloadFile(csv, 'data_export.csv', 'text/csv');
+            showToast('CSV exported!', 'success');
+        }
+
+        function downloadFile(content, filename, mimeType) {
+            const blob = new Blob([content], { type: mimeType });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function sendToEditor() {
+            if (appData.rows.length === 0) {
+                showToast('No data to send. Load data first.', 'warning');
+                return;
+            }
+            appData.editorResult = {
+                columns: [...appData.columns],
+                rows: appData.rows.map(r => [...r])
+            };
+            switchPage('editor');
+            updateEditorPreview();
+            showToast('Data sent to Editor', 'success');
+        }
+
+        function sendToManager() {
+            if (appData.rows.length === 0) {
+                showToast('No data to send. Load data first.', 'warning');
+                return;
+            }
+            appData.managerData = {
+                columns: [...appData.columns],
+                rows: appData.rows.map(r => [...r])
+            };
+            switchPage('manager');
+            updateManagerColumnSelect();
+            runManagerAnalysis();
+            showToast('Data sent to Manager Analytics', 'success');
+        }
+
+        // ==================== EDITOR PAGE ====================
+        let currentEditorTab = 'sql';
+        let currentPreviewTab = 'table';
+
+        function switchEditorTab(tab) {
+            currentEditorTab = tab;
+            document.querySelectorAll('#page-editor .tab').forEach(t => t.classList.remove('active'));
+            document.querySelector(`#page-editor .tab:nth-child(${tab === 'sql' ? '1' : '2'})`).classList.add('active');
+
+            const editorPanel = document.getElementById('editorPanel');
+            if (tab === 'sql') {
+                editorPanel.querySelector('.editor-panel-header').textContent = 'SQL Query Editor';
+                document.getElementById('sqlEditor').style.display = 'block';
+            } else {
+                editorPanel.querySelector('.editor-panel-header').textContent = 'Data Transform';
+                document.getElementById('sqlEditor').style.display = 'block';
+            }
+        }
+
+        function switchPreviewTab(tab) {
+            currentPreviewTab = tab;
+            updateEditorPreview();
+        }
+
+        async function runSQLQuery() {
+            const query = document.getElementById('sqlEditor').value.trim();
+            if (!query) {
+                showToast('Please write a SQL query', 'warning');
+                return;
+            }
+            if (appData.editorResult.rows.length === 0 && appData.rows.length === 0) {
+                showToast('No data available. Load or send data first.', 'warning');
+                return;
+            }
+
+            const sourceData = appData.editorResult.rows.length > 0 ? appData.editorResult : appData;
+
+            try {
+                const SQL = await initSqlJs();
+                const db = new SQL.Database();
+
+                // Create table
+                const cols = sourceData.columns.map(c => `"${c}" TEXT`).join(', ');
+                db.run(`CREATE TABLE data (${cols});`);
+
+                // Insert data
+                const placeholders = sourceData.columns.map(() => '?').join(', ');
+                const stmt = db.prepare(`INSERT INTO data VALUES (${placeholders})`);
+                sourceData.rows.forEach(row => {
+                    stmt.run(row.map(v => String(v)));
+                });
+                stmt.free();
+
+                // Execute query
+                const result = db.exec(query);
+                if (result.length === 0) {
+                    appData.editorResult = { columns: [], rows: [] };
+                    showToast('Query executed successfully (no results returned)', 'info');
+                } else {
+                    const cols = result[0].columns;
+                    const rows = result[0].values;
+                    appData.editorResult = { columns: cols, rows };
+                    showToast(`Query returned ${rows.length} rows`, 'success');
+                }
+                updateEditorPreview();
+            } catch (err) {
+                showToast(`SQL Error: ${err.message}`, 'error');
+                console.error(err);
+            }
+        }
+
+        function updateEditorPreview() {
+            const previewContent = document.getElementById('previewContent');
+            const chartCard = document.getElementById('chartCard');
+            const data = appData.editorResult.rows.length > 0 ? appData.editorResult :
+                (appData.rows.length > 0 ? appData : { columns: [], rows: [] });
+
+            if (currentPreviewTab === 'table') {
+                chartCard.style.display = 'none';
+                if (data.rows.length === 0) {
+                    previewContent.innerHTML =
+                        '<p style="color:var(--text-secondary); text-align:center; padding-top:60px;">No data to preview</p>';
+                    return;
+                }
+                let html = '<div class="table-wrapper" style="max-height:450px;"><table><thead><tr>';
+                data.columns.forEach(col => { html += `<th>${col}</th>`; });
+                html += '</tr></thead><tbody>';
+                data.rows.forEach(row => {
+                    html += '<tr>';
+                    row.forEach(cell => { html += `<td>${cell}</td>`; });
+                    html += '</tr>';
+                });
+                html += '</tbody></table></div>';
+                previewContent.innerHTML = html;
+            } else if (currentPreviewTab === 'json') {
+                chartCard.style.display = 'none';
+                const jsonData = data.rows.map(row => {
+                    const obj = {};
+                    data.columns.forEach((col, i) => { obj[col] = row[i]; });
+                    return obj;
+                });
+                previewContent.innerHTML =
+                    `<pre style="white-space:pre-wrap; font-family:'Fira Code',monospace; font-size:0.85rem; max-height:450px; overflow-y:auto;">${JSON.stringify(jsonData, null, 2)}</pre>`;
+            } else if (currentPreviewTab === 'chart') {
+                previewContent.innerHTML =
+                    '<p style="color:var(--text-secondary); padding-top:40px; text-align:center;">Select numeric columns below to generate chart</p>';
+                chartCard.style.display = 'block';
+                if (data.rows.length > 0) {
+                    renderEditorChart(data);
+                }
+            }
+        }
+
+        function renderEditorChart(data) {
+            const ctx = document.getElementById('outputChart').getContext('2d');
+            if (appData.chartInstance) appData.chartInstance.destroy();
+
+            const numericCols = data.columns.filter((_, i) =>
+                data.rows.some(r => !isNaN(parseFloat(r[i])))
+            );
+
+            if (numericCols.length >= 2) {
+                const xCol = numericCols[0];
+                const yCol = numericCols[1] || numericCols[0];
+                const xIdx = data.columns.indexOf(xCol);
+                const yIdx = data.columns.indexOf(yCol);
+
+                appData.chartInstance = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: data.rows.map(r => String(r[xIdx]).substring(0, 20)),
+                        datasets: [{
+                            label: yCol,
+                            data: data.rows.map(r => parseFloat(r[yIdx]) || 0),
+                            backgroundColor: 'rgba(59, 130, 246, 0.7)',
+                            borderColor: '#3b82f6',
+                            borderWidth: 1,
+                        }],
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: { legend: { labels: { color: '#e2e8f0' } } },
+                        scales: {
+                            x: { ticks: { color: '#94a3b8' } },
+                            y: { ticks: { color: '#94a3b8' } },
+                        },
+                    },
+                });
+            }
+        }
+
+        function clearEditor() {
+            document.getElementById('sqlEditor').value = '';
+            appData.editorResult = { columns: [], rows: [] };
+            updateEditorPreview();
+            showToast('Editor cleared', 'info');
+        }
+
+        function loadSampleSQL() {
+            const samples = [
+                'SELECT * FROM data;',
+                'SELECT * FROM data ORDER BY 1 LIMIT 10;',
+                'SELECT COUNT(*) as total FROM data;',
+                'SELECT * FROM data WHERE CAST("' + (appData.columns[1] || 'column_2') +
+                '" AS INTEGER) > (SELECT AVG(CAST("' + (appData.columns[1] || 'column_2') +
+                '" AS INTEGER)) FROM data);',
+            ];
+            document.getElementById('sqlEditor').value = samples[Math.floor(Math.random() * samples.length)];
+            showToast('Sample query loaded', 'info');
+        }
+
+        // ==================== MANAGER ANALYTICS PAGE ====================
+        function updateManagerColumnSelect() {
+            const select = document.getElementById('managerMetricCol');
+            const cols = appData.managerData.rows.length > 0 ? appData.managerData.columns : appData.columns;
+            select.innerHTML = '<option value="">Auto-detect numeric columns</option>';
+            cols.forEach(col => {
+                select.innerHTML += `<option value="${col}">${col}</option>`;
+            });
+        }
+
+        function runManagerAnalysis() {
+            const data = appData.managerData.rows.length > 0 ? appData.managerData :
+                (appData.rows.length > 0 ? { columns: [...appData.columns], rows: appData.rows.map(r => [...r]) } :
+                    null);
+
+            if (!data || data.rows.length === 0) {
+                showToast('No data available. Load data or send from Input page.', 'warning');
+                return;
+            }
+
+            appData.managerData = data;
+            const { columns, rows } = data;
+
+            // Find numeric columns
+            const numericColIndices = [];
+            columns.forEach((col, i) => {
+                const hasNumeric = rows.some(r => !isNaN(parseFloat(r[i])) && r[i] !== '' && r[i] !== null);
+                if (hasNumeric) numericColIndices.push(i);
+            });
+
+            if (numericColIndices.length === 0) {
+                showToast('No numeric columns found for analysis', 'warning');
+                return;
+            }
+
+            // Calculate per-line metrics
+            const lineMetrics = rows.map((row, ri) => {
+                const numericValues = numericColIndices.map(i => parseFloat(row[i]) || 0);
+                const sum = numericValues.reduce((a, b) => a + b, 0);
+                const avg = numericValues.length > 0 ? sum / numericValues.length : 0;
+                const max = numericValues.length > 0 ? Math.max(...numericValues) : 0;
+                const min = numericValues.length > 0 ? Math.min(...numericValues) : 0;
+                const range = max - min;
+
+                // Find which column has the best and lowest value
+                const bestColIdx = numericColIndices[numericValues.indexOf(max)];
+                const lowestColIdx = numericColIndices[numericValues.indexOf(min)];
+
+                return {
+                    rowIndex: ri,
+                    rowLabel: String(row[0]).substring(0, 30),
+                    sum,
+                    avg,
+                    max,
+                    min,
+                    range,
+                    bestColumn: columns[bestColIdx] || 'N/A',
+                    lowestColumn: columns[lowestColIdx] || 'N/A',
+                    numericColumns: numericColIndices.length,
+                    performance: sum > 0 ? 'Good' : 'Neutral',
+                };
+            });
+
+            // Sort by sum descending for leaderboard
+            lineMetrics.sort((a, b) => b.sum - a.sum);
+            lineMetrics.forEach((m, i) => { m.rank = i + 1; });
+
+            // Update summary cards
+            const totalRecords = rows.length;
+            const allSums = lineMetrics.map(m => m.sum);
+            const grandTotal = allSums.reduce((a, b) => a + b, 0);
+            const bestLine = lineMetrics[0];
+            const worstLine = lineMetrics[lineMetrics.length - 1];
+
+            document.getElementById('sumTotal').textContent = totalRecords;
+            document.getElementById('sumBest').textContent = bestLine ? `${bestLine.rowLabel} (${bestLine.max.toFixed(1)})` :
+                '-';
+            document.getElementById('sumLowest').textContent = worstLine ? `${worstLine.rowLabel} (${worstLine.min.toFixed(1)})` :
+                '-';
+            document.getElementById('sumGrandTotal').textContent = grandTotal.toFixed(2);
+
+            // Render per-line analysis table
+            renderManagerTable(lineMetrics, columns, rows);
+
+            // Render leaderboard
+            renderLeaderboard(lineMetrics);
+
+            // Render chart
+            renderManagerChart(lineMetrics);
+
+            showToast(`Analysis complete: ${totalRecords} records analyzed`, 'success');
+        }
+
+        function renderManagerTable(lineMetrics, columns, rows) {
+            const wrapper = document.getElementById('managerTableWrapper');
+            let html = '<table><thead><tr>';
+            html += '<th>Rank</th><th>Line/Item</th><th>Total Sum</th><th>Average</th><th>Best Value</th>';
+            html += '<th>Best Column</th><th>Lowest Value</th><th>Lowest Column</th><th>Performance</th>';
+            html += '<th>Sparkline</th>';
+            html += '</tr></thead><tbody>';
+
+            lineMetrics.forEach(m => {
+                const perfClass = m.performance === 'Good' ? 'badge-good' : 'badge-warning';
+                const sumPercent = lineMetrics.length > 0 && lineMetrics[0].sum > 0 ?
+                    (m.sum / lineMetrics[0].sum * 100) : 0;
+
+                html += '<tr>';
+                html +=
+                    `<td><strong>${m.rank === 1 ? '🥇' : m.rank === 2 ? '🥈' : m.rank === 3 ? '🥉' : '#' + m.rank}</strong></td>`;
+                html +=
+                    `<td><strong>${m.rowLabel}</strong></td>`;
+                html +=
+                    `<td style="font-weight:700; color:${m.sum >= 0 ? 'var(--success)' : 'var(--danger)'}">${m.sum.toFixed(2)}</td>`;
+                html += `<td>${m.avg.toFixed(2)}</td>`;
+                html +=
+                    `<td style="color:var(--success); font-weight:600;">⬆ ${m.max.toFixed(2)}</td>`;
+                html +=
+                    `<td><span class="badge badge-good">${m.bestColumn}</span></td>`;
+                html +=
+                    `<td style="color:var(--danger); font-weight:600;">⬇ ${m.min.toFixed(2)}</td>`;
+                html +=
+                    `<td><span class="badge badge-critical">${m.lowestColumn}</span></td>`;
+                html +=
+                    `<td><span class="badge ${perfClass}">${m.performance}</span></td>`;
+                html += `<td>
+                    <div class="progress-bar">
+                        <div class="progress-bar-fill ${sumPercent > 70 ? 'progress-good' : sumPercent > 30 ? 'progress-warning' : 'progress-danger'}" 
+                             style="width:${Math.min(sumPercent, 100)}%"></div>
+                    </div>
+                </td>`;
+                html += '</tr>';
+            });
+
+            html += '</tbody></table>';
+            wrapper.innerHTML = html;
+        }
+
+        function renderLeaderboard(lineMetrics) {
+            const card = document.getElementById('leaderboardCard');
+            const table = document.getElementById('leaderboardTable');
+            card.style.display = 'block';
+
+            const top10 = lineMetrics.slice(0, Math.min(10, lineMetrics.length));
+            let html = '<table><thead><tr><th>Rank</th><th>Item</th><th>Total Sum</th><th>Performance</th></tr></thead><tbody>';
+            top10.forEach(m => {
+                html += `<tr>
+                    <td>${m.rank === 1 ? '🥇' : m.rank === 2 ? '🥈' : m.rank === 3 ? '🥉' : m.rank}</td>
+                    <td>${m.rowLabel}</td>
+                    <td style="font-weight:700;">${m.sum.toFixed(2)}</td>
+                    <td><span class="badge ${m.performance === 'Good' ? 'badge-good' : 'badge-warning'}">${m.performance}</span></td>
+                </tr>`;
+            });
+            html += '</tbody></table>';
+            table.innerHTML = html;
+        }
+
+        function renderManagerChart(lineMetrics) {
+            const card = document.getElementById('managerChartCard');
+            card.style.display = 'block';
+            const ctx = document.getElementById('managerChart').getContext('2d');
+            if (appData.managerChartInstance) appData.managerChartInstance.destroy();
+
+            const topItems = lineMetrics.slice(0, Math.min(15, lineMetrics.length));
+
+            appData.managerChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: topItems.map(m => m.rowLabel),
+                    datasets: [
+                        { label: 'Sum', data: topItems.map(m => m.sum), backgroundColor: 'rgba(59,130,246,0.7)',
+                            borderColor: '#3b82f6', borderWidth: 1 },
+                        { label: 'Max (Best)', data: topItems.map(m => m.max),
+                            backgroundColor: 'rgba(34,197,94,0.7)', borderColor: '#22c55e', borderWidth: 1 },
+                        { label: 'Min (Lowest)', data: topItems.map(m => m.min),
+                            backgroundColor: 'rgba(239,68,68,0.7)', borderColor: '#ef4444', borderWidth: 1 },
+                    ],
+                },
+                options: {
+                    responsive: true,
+                    plugins: { legend: { labels: { color: '#e2e8f0' } } },
+                    scales: {
+                        x: { ticks: { color: '#94a3b8', maxRotation: 45 } },
+                        y: { ticks: { color: '#94a3b8' } },
+                    },
+                },
+            });
+        }
+
+        function exportManagerReport() {
+            const data = appData.managerData.rows.length > 0 ? appData.managerData : appData;
+            if (data.rows.length === 0) {
+                showToast('No data to export', 'warning');
+                return;
+            }
+
+            // Add analysis columns
+            const numericColIndices = [];
+            data.columns.forEach((col, i) => {
+                if (data.rows.some(r => !isNaN(parseFloat(r[i])) && r[i] !== '')) numericColIndices.push(i);
+            });
+
+            const exportRows = data.rows.map((row, ri) => {
+                const numVals = numericColIndices.map(i => parseFloat(row[i]) || 0);
+                const sum = numVals.reduce((a, b) => a + b, 0);
+                const max = numVals.length > 0 ? Math.max(...numVals) : 0;
+                const min = numVals.length > 0 ? Math.min(...numVals) : 0;
+                const avg = numVals.length > 0 ? sum / numVals.length : 0;
+                return [...row, sum.toFixed(2), avg.toFixed(2), max.toFixed(2), min.toFixed(2)];
+            });
+
+            const exportCols = [...data.columns, 'Sum_Total', 'Average', 'Best_Value', 'Lowest_Value'];
+            const csv = Papa.unparse({ fields: exportCols, data: exportRows });
+            downloadFile(csv, 'manager_report.csv', 'text/csv');
+            showToast('Manager report exported!', 'success');
+        }
+
+        // ==================== INITIALIZATION ====================
+        // Load sample data for demonstration
+        function loadDemoData() {
+            appData.columns = ['Product', 'Region', 'Q1_Sales', 'Q2_Sales', 'Q3_Sales', 'Q4_Sales', 'Units', 'Profit'];
+            appData.rows = [
+                ['iPhone 15', 'North America', '45000', '52000', '48000', '61000', '1200', '18500'],
+                ['MacBook Pro', 'Europe', '38000', '41000', '43000', '39000', '450', '15200'],
+                ['iPad Air', 'Asia', '28000', '31000', '29000', '33000', '890', '9800'],
+                ['Apple Watch', 'North America', '15000', '18000', '21000', '24000', '2100', '7200'],
+                ['AirPods', 'Europe', '22000', '19000', '25000', '27000', '3400', '11000'],
+                ['iMac', 'Asia', '32000', '28000', '35000', '30000', '320', '13400'],
+                ['Mac Mini', 'South America', '8000', '9500', '11000', '10500', '560', '4200'],
+                ['Vision Pro', 'North America', '55000', '48000', '51000', '44000', '180', '22000'],
+                ['HomePod', 'Europe', '6000', '7000', '6500', '8000', '1500', '2100'],
+                ['Apple TV', 'Asia', '4000', '4500', '5000', '4800', '2200', '1600'],
+                ['Magic Keyboard', 'South America', '3000', '3500', '2800', '4000', '800', '950'],
+                ['AirTag', 'North America', '2000', '2500', '3000', '3500', '5000', '1200'],
+            ];
+            appData.originalColumns = [...appData.columns];
+            appData.originalRows = appData.rows.map(r => [...r]);
+            appData.managerData = {
+                columns: [...appData.columns],
+                rows: appData.rows.map(r => [...r])
+            };
+            appData.editorResult = {
+                columns: [...appData.columns],
+                rows: appData.rows.map(r => [...r])
+            };
+            renderDataPreview();
+            updateManagerColumnSelect();
+            runManagerAnalysis();
+            showToast('🚀 Demo data loaded! Explore all features.', 'success');
+        }
+
+        // Load demo data on page load
+        window.addEventListener('DOMContentLoaded', () => {
+            loadDemoData();
+            // Initialize SQL.js
+            initSqlJs().then(() => console.log('SQL.js ready'));
+        });
+
+        // Handle hash navigation
+        window.addEventListener('hashchange', () => {
+            const hash = window.location.hash.replace('#', '');
+            if (hash && ['input', 'editor', 'manager'].includes(hash)) {
+                switchPage(hash);
+            }
+        });
+    </script>
+</body>
+</html>
